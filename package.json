@@ -1,0 +1,10 @@
+{
+  "name": "mapping-project-sample",
+  "type": "module",
+  "dependencies": {
+    "@turf/turf": "^7.2.0",
+    "@types/node": "^22.18.8",
+    "netcdf4": "file:./netcdf4",
+    "pbf": "^4.0.1"
+  }
+}
