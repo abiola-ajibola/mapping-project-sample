@@ -1,3 +1,0 @@
-[submodule "netcdf4"]
-	path = netcdf4
-	url = https://github.com/parro-it/netcdf4.git
