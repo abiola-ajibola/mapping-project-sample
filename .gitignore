@@ -1,0 +1,17 @@
+# VS Code settings
+.vscode/
+.history/
+*.code-workspace
+
+# VS Code extensions
+.vscode-test/
+
+# VS Code logs
+*.log
+
+# VS Code backups
+*.bak
+
+.env
+
+node_modules
