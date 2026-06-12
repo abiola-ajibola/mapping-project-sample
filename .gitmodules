@@ -1,3 +1,0 @@
-[submodule "netcdf4"]
-	path = netcdf4
-	url = git@github.com:abiola-ajibola/netcdf4.git
