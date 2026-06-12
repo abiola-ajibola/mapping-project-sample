@@ -15,3 +15,11 @@
 .env
 
 node_modules
+
+*.nc
+dist
+*.mbtiles
+input_mbtiles
+input_geojson
+*.geojson
+root.json
