@@ -15,8 +15,10 @@ const sstAttribs = sst?.attributes;
 const slice = sst?.readSlice(0, 1, 0, 1, 74, 3, 0, 1);
 console.log({ slice, sstDims: sst?.dimensions, iceDims: ice?.dimensions });
 // readSlice(dim1_start,dim1_steps, dim2_start, dim2_steps, dim3_start, dim3_steps, ...)
-const factor = parseFloat(sstAttribs?.scale_factor?.value.toFixed(2));
-const fillValue: number = sst?.fillvalue * factor;
+const factor = parseFloat(
+  (sstAttribs?.scale_factor?.value as Number).toFixed(2),
+);
+const fillValue = sst?.fillvalue || 0 * factor;
 
 interface PointFeature {
   type: "Feature";
@@ -68,10 +70,10 @@ for (
     // for (let lonIndex = 0; lonIndex < 20; lonIndex += 4) {
     // Dimension 3 is lon
     // read(dimension1, dimension2,dimension3,...)
-    const longitude = lon?.read(lonIndex);
-    const latitude = lat?.read(latIndex);
-    const sstValue = sst?.read(0, 0, latIndex, lonIndex) * factor;
-    const iceValue = ice?.read(0, 0, latIndex, lonIndex) * factor;
+    const longitude = lon?.read(lonIndex) as number;
+    const latitude = lat?.read(latIndex) as number;
+    const sstValue = sst?.read(0, 0, latIndex, lonIndex) || 0 * factor;
+    const iceValue = ice?.read(0, 0, latIndex, lonIndex) || 0 * factor;
 
     let sstRes: Promise<{
       bytesWritten: number;
@@ -82,13 +84,17 @@ for (
       buffer: Buffer<ArrayBuffer>;
     } | null> = Promise.resolve(null);
 
-    if (sstValue !== fillValue) {
+    if (
+      sstValue !== fillValue &&
+      typeof longitude !== "undefined" &&
+      typeof latitude !== "undefined"
+    ) {
       const sstPoint: PointFeature = {
         type: "Feature",
         properties: { value: sstValue },
         geometry: {
           // see https://datatracker.ietf.org/doc/html/rfc7946#section-3.1.1 for why coordintes is ordered as it is
-          coordinates: [longitude, latitude],
+          coordinates: [longitude!, latitude!],
           type: "Point",
         },
       };
@@ -104,7 +110,9 @@ for (
     if (iceValue !== fillValue) {
       const icePoint: PointFeature = {
         type: "Feature",
-        properties: { value: ice?.read(0, 0, latIndex, lonIndex) * factor },
+        properties: {
+          value: ice?.read(0, 0, latIndex, lonIndex) || 0 * factor,
+        },
         geometry: {
           coordinates: [longitude, latitude],
           type: "Point",

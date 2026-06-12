@@ -1,8 +1,9 @@
 import { createRequire } from "node:module";
 import { createWriteStream } from "fs";
-const require = createRequire(import.meta.url);
-import type NetCDF from "netcdf4";
 import { pipeline } from "node:stream/promises";
+import type NetCDF from "netcdf4";
+
+const require = createRequire(import.meta.url);
 const netcdf = require("netcdf4") as typeof NetCDF;
 
 const file = new netcdf.File("oisst-avhrr-v02r01.20250920_preliminary.nc", "r");
@@ -14,8 +15,10 @@ const lon = file.root.variables["lon"];
 const lat = file.root.variables["lat"];
 const sstAttribs = sst?.attributes;
 
-const factor = parseFloat(sstAttribs?.scale_factor?.value.toFixed(2));
-const fillValue: number = sst?.fillvalue * factor;
+const factor = parseFloat(
+  (sstAttribs?.scale_factor?.value as number).toFixed(2),
+);
+const fillValue = sst?.fillvalue || 0 * factor;
 
 console.log({ sstDims: sst?.dimensions, iceDims: ice?.dimensions });
 
@@ -79,13 +82,17 @@ async function* readCdfData() {
       process.stdout.write(
         `\rDone: ${Math.round(((latIndex * lonIndex) / (latArray.length * lonArray.length)) * 100)}%`,
       );
-      const longitude = lon?.read(lonIndex);
-      const latitude = lat?.read(latIndex);
-      const sstValue = sst?.read(0, 0, latIndex, lonIndex) * factor;
-      const iceValue = ice?.read(0, 0, latIndex, lonIndex) * factor;
+      const longitude = lon?.read(lonIndex) as number | undefined;
+      const latitude = lat?.read(latIndex) as number | undefined;
+      const sstValue = sst?.read(0, 0, latIndex, lonIndex) || 0 * factor;
+      const iceValue = ice?.read(0, 0, latIndex, lonIndex) || 0 * factor;
       let sstBuffer: Buffer<ArrayBuffer> = Buffer.from("");
       let iceBuffer: Buffer<ArrayBuffer> = Buffer.from("");
-      if (sstValue !== fillValue) {
+      if (
+        sstValue !== fillValue &&
+        typeof latitude !== "undefined" &&
+        typeof longitude !== "undefined"
+      ) {
         const sstPoint: PointFeature = {
           type: "Feature",
           properties: { value: sstValue },
@@ -104,10 +111,16 @@ async function* readCdfData() {
         sstBuffer = Buffer.from(sstStr);
         //   sstRes = sstFh.write(sstBuffer, 0, sstBuffer.byteLength);
       }
-      if (iceValue !== fillValue) {
+      if (
+        iceValue !== fillValue &&
+        typeof latitude !== "undefined" &&
+        typeof longitude !== "undefined"
+      ) {
         const icePoint: PointFeature = {
           type: "Feature",
-          properties: { value: ice?.read(0, 0, latIndex, lonIndex) * factor },
+          properties: {
+            value: ice?.read(0, 0, latIndex, lonIndex) || 0 * factor,
+          },
           geometry: {
             coordinates: [longitude, latitude],
             type: "Point",
