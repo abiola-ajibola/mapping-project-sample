@@ -2,7 +2,7 @@ import * as path from "path";
 import Pbf from "pbf";
 import * as sqlite3 from "node:sqlite";
 import pako, { type Data } from "pako";
-import { readTile } from "./vectorTile.js";
+import { readTile } from "./vectorTile";
 import { writeFileSync } from "fs";
 
 interface DbOut {

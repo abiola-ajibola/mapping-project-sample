@@ -7,7 +7,11 @@ const __dirname = dirname(__filename);
 
 const config: webpack.Configuration = {
   mode: "development",
-  entry: { main: "./src/main.ts", tileset: "./src/tileset.ts" }, // Adjust the entry point as needed
+  entry: {
+    main: "./src/main.ts",
+    tileset: "./src/tileset.ts",
+    pointsToArea: "./src/pointsToArea.ts",
+  }, // Adjust the entry point as needed
   target: "node",
   module: {
     rules: [
