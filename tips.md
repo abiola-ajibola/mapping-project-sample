@@ -19,6 +19,7 @@
 - Tippecanoe: https://github.com/mapbox/tippecanoe
 - Osmium Tool: https://osmcode.org/osmium-tool/
 - ogr2ogr: https://gdal.org/en/stable/programs/ogr2ogr.html
+- Planetiler: Generate vectortiles from OSM files (.osm.pbf), https://github.com/onthegomap/planetiler
 
 ### Download OSM data from
 - Geofabrik: Open global geographic data. Site:https://download.geofabrik.de/index.html
